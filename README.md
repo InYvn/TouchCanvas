@@ -20,6 +20,12 @@
 5. 笔模式需要数位笔（请先打开 App 的「触控笔专业模式」）；没有笔时用鼠标模式即可书写。
 6. 暂不开放手指书写。已接入宿主触点的情况下仍可双指平移、缩放；触控板手势也可用于导航。
 
+## 插件更新
+
+支持 TouchCanvas 更新的宿主中，打开「插件与工具 → 手写画布 · TouchCanvas → 更新」。宿主只从本仓库的正式 Release 检查版本；有新版时先询问，再下载和校验 SHA-256。如果 TouchCanvas 已打开过，更新后需重新打开宿主。现有本地安装无需卸载，笔记保留。
+
+维护者发布时，先同步 `plugin.json` 和入口模块的版本号。为 `X.Y.Z` 构建 `touchcanvas-plugin-X.Y.Z.zip`，附到本仓库的 `vX.Y.Z` 正式 Release，并在正文同一行写入 `touchcanvas-plugin-X.Y.Z.zip  sha256: <64位十六进制校验值>`。只推源码不会触发插件更新。
+
 ## 快捷键
 
 | 快捷键 | 动作 |
@@ -48,7 +54,7 @@
   python tools/selftest_touchcanvas_host.py /path/to/mipad-dp-touch
   ```
 
-  测试只使用临时笔记库；最后一项需要宿主源码。设计自检可生成深浅主题离屏截图。需要本地插件 ZIP 时，可运行 `python tools/selftest_touchcanvas_host.py --package dist/TouchCanvas-0.1.2.zip`。
+  测试只使用临时笔记库；最后一项需要宿主源码。设计自检可生成深浅主题离屏截图。以 0.1.2 为例，运行 `python tools/selftest_touchcanvas_host.py --package dist/touchcanvas-plugin-0.1.2.zip` 构建插件包。
 
 ## 已知边界
 

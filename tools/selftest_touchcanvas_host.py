@@ -2,7 +2,7 @@
 """Package TouchCanvas as the host's plugin ZIP and load it like the App does.
 
     python tools/selftest_touchcanvas_host.py /path/to/mipad-dp-touch
-    python tools/selftest_touchcanvas_host.py --package dist/TouchCanvas-0.1.2.zip
+    python tools/selftest_touchcanvas_host.py --package dist/touchcanvas-plugin-0.1.2.zip
 
 Uses a temporary DPTOUCH_PLUGINS_DIR: never touches the user's installed plugins.
 """
@@ -62,7 +62,7 @@ def main():
         rec = PLUG.install_from_zip(package, 'local', host_version, pid='touchcanvas')
         manifest = json.loads((SRC / 'plugin.json').read_text(encoding='utf-8'))
         check('宿主安装成功', rec.get('version') == manifest['version'], json.dumps(rec, ensure_ascii=False))
-        check('宿主能发现插件', 'touchcanvas' in PLUG.local_plugins())
+        check('宿主能发现插件', PLUG.plugin_ids().count('touchcanvas') == 1)
         data = Path(PLUG.plugin_root('touchcanvas')) / 'data'
         data.mkdir(exist_ok=True)
         sentinel = data / 'upgrade-sentinel'
@@ -72,7 +72,7 @@ def main():
         meta = PLUG.get('touchcanvas')
         raw = json.loads((Path(PLUG.plugin_root('touchcanvas')) / rec['version'] /
                           'plugin.json').read_text(encoding='utf-8'))
-        check('清单字段完整', meta['name'] == 'TouchCanvas' and raw['api'] == 1
+        check('清单字段完整', raw['name'] == 'TouchCanvas' and meta['entry'] == raw['entry'] and raw['api'] == 1
               and raw['min_host'] == '2.2.7')
 
         module = PLUG.load('touchcanvas')
