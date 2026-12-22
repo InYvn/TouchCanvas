@@ -1,0 +1,82 @@
+--- a/touchcanvas_plugin/window.py
++++ b/touchcanvas_plugin/window.py
+@@ -176,13 +176,7 @@
+ 
+     @staticmethod
+     def _data_root():
+-        try:
+-            import dptouch_sdk
+-        except ImportError:
+-            base = os.environ.get('TOUCHCANVAS_DATA')
+-            return base or os.path.expanduser(
+-                '~/Library/Application Support/MipadDPTouch/touchcanvas')
+-        # A denied or invalid data directory must not fall back to another library.
++        import dptouch_sdk
+         return dptouch_sdk.data_dir('touchcanvas')
+ 
+     # ------------------------------------------------------------ 生命周期
+@@ -248,15 +242,9 @@
+             self._quit_observer = None
+ 
+     def focus(self, active):
+-        """Publish this window's interest in the tablet's finger contacts."""
+-        try:
+-            import dptouch_canvas_touch as CT
+-            ok = CT.mailbox().set_focus(id(self), bool(active))
+-            if active:
+-                self._touch_issue = '' if ok else '暂时无法接收手指输入。请关闭其他绘图窗口后重试。'
+-        except Exception as exc:
+-            self._touch_issue = '当前宿主未提供平板触点。可用笔或鼠标书写。'
+-            self.log('触点总线不可用: %r' % (exc,))
++        # AppKit delivers the pen/trackpad events. There is no raw-input bridge.
++        if not active and self.view:
++            self.view.reset_input()
+ 
+     # ------------------------------------------------------------ 构建
+     def build(self):
+@@ -284,7 +272,7 @@
+         self.canvas.setAutoresizingMask_(A.NSViewWidthSizable | A.NSViewHeightSizable)
+         body.addSubview_(self.canvas)
+         self.view = self.canvas
+-        self.canvas.set_logger(self.log)
++        self.canvas.set_mode('mouse')
+         self.canvas.accepts_contact = self._contact_on_canvas
+         self.canvas.cursor_obstacles = self._cursor_obstacles
+ 
+@@ -302,7 +290,7 @@
+             self.canvas.fit_page()
+         self.refresh()
+         self._poll = NSTimer.scheduledTimerWithTimeInterval_repeats_block_(
+-            1 / 60.0, True, lambda _timer: self._pump())
++            1 / 12.0, True, lambda _timer: self._pump())
+         self._quit_observer = A.NSNotificationCenter.defaultCenter(
+         ).addObserverForName_object_queue_usingBlock_(
+             A.NSApplicationWillTerminateNotification, None, None,
+@@ -435,24 +423,9 @@
+             self.zoom_pill.addSubview_(button)
+ 
+     def _pump(self):
+-        """Forward the tablet's contact snapshots while this window is up."""
+-        if not self.is_visible:
+-            return
+-        try:
+-            import dptouch_canvas_touch as CT
+-            queue = CT.mailbox()
+-        except Exception:
+-            return
+-        frames = queue.drain(id(self))
+-        if frames:
+-            for frame in frames:
+-                if frame.get('cancelled'):
+-                    self._touch_issue = '手指输入已中断。若无法恢复，请检查平板连接后重试。'
+-                elif frame.get('contacts'):
+-                    self._touch_issue = ''
+-                self.view.receive_touch(frame)
+-        self._refresh_meter()
+-        self._refresh_status()
++        if self.is_visible:
++            self._refresh_meter()
++            self._refresh_status()
+ 
+     # ------------------------------------------------------------ 布局
+     def layout(self):

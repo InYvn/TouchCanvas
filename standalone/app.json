@@ -1,0 +1,9 @@
+{
+  "brand": "TouchCanvas",
+  "name": "手写画布",
+  "role": "",
+  "prompt": "",
+  "action": "",
+  "detail": "",
+  "access": "默认使用鼠标或触控板，可切换到数位笔。笔记保存在本机独立目录 ~/Library/Application Support/TouchCanvas，不读取或覆盖宿主插件的笔记。"
+}

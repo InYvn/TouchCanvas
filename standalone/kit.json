@@ -1,0 +1,12 @@
+{
+  "brand": "TouchCanvas",
+  "files": {
+    "build.py": "c55931de01878d58d60c31db590ab8fcfd9859563b97777e08dc7447cbbf12e2",
+    "icons.py": "06936a67244468d40729597a59332635b9db516d423530056e6485a011e86b40",
+    "requirements.txt": "5a21c84054617452c6d36212d4dac78f9eb9b4a431327464561c8281ae13ecfd",
+    "runtime/application.py": "216fb224ea11b11d9ec56da871f10bf2b52b01db0319858b8be67c8a948cb1df",
+    "runtime/displays.py": "04a1e64bf96fbcd638d8886296ffddf08200cadf8516a8ba088002f492a1c1f7",
+    "runtime/dptouch_sdk.py": "facae49176035d6d37890ea211b44d17da313920801e8096bdc3838ee6948dce",
+    "shared/LICENSE": "6237787e95e1dbc1c52a5364aff9d25d778d82d9d6d222f76cb9b79f87f88a1f"
+  }
+}

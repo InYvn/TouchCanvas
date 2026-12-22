@@ -31,7 +31,10 @@ def build_zip(target):
     files.extend(sorted((SRC / 'touchcanvas_plugin').glob('*.py')))
     with zipfile.ZipFile(target, 'x', zipfile.ZIP_DEFLATED) as archive:
         for path in files:
-            archive.write(path, path.relative_to(SRC).as_posix())
+            info = zipfile.ZipInfo(path.relative_to(SRC).as_posix(), (2026, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            archive.writestr(info, path.read_bytes())
     return target
 
 

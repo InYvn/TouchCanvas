@@ -135,6 +135,9 @@ class WindowDelegate(NSObject):
         self.controller = controller
         return self
 
+    def windowShouldClose_(self, window):
+        return self.controller.save()
+
     def windowWillClose_(self, notification):
         self.controller.closed()
 
@@ -162,7 +165,6 @@ class TouchController:
         self._poll = None
         self._search = ''
         self._closing = False
-        self._last_drain_log = 0.0
         self.drawer_open = False
         self.popover = None
         self._panel_key = None
@@ -176,11 +178,12 @@ class TouchController:
     def _data_root():
         try:
             import dptouch_sdk
-            return dptouch_sdk.data_dir('touchcanvas')
-        except Exception:
+        except ImportError:
             base = os.environ.get('TOUCHCANVAS_DATA')
             return base or os.path.expanduser(
                 '~/Library/Application Support/MipadDPTouch/touchcanvas')
+        # A denied or invalid data directory must not fall back to another library.
+        return dptouch_sdk.data_dir('touchcanvas')
 
     # ------------------------------------------------------------ 生命周期
     @property
@@ -251,8 +254,6 @@ class TouchController:
             ok = CT.mailbox().set_focus(id(self), bool(active))
             if active:
                 self._touch_issue = '' if ok else '暂时无法接收手指输入。请关闭其他绘图窗口后重试。'
-            self.log('画布焦点 -> %s (%s)' % ('有' if active else '无',
-                                            '已接管' if ok else '被占用'))
         except Exception as exc:
             self._touch_issue = '当前宿主未提供平板触点。可用笔或鼠标书写。'
             self.log('触点总线不可用: %r' % (exc,))
@@ -444,10 +445,6 @@ class TouchController:
             return
         frames = queue.drain(id(self))
         if frames:
-            if time.monotonic() - self._last_drain_log > 1.0:
-                self._last_drain_log = time.monotonic()
-                self.log('触点帧: %d 帧, 最新 %d 个触点'
-                         % (len(frames), len(frames[-1].get('contacts', ()))))
             for frame in frames:
                 if frame.get('cancelled'):
                     self._touch_issue = '手指输入已中断。若无法恢复，请检查平板连接后重试。'

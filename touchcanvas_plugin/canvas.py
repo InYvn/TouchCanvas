@@ -300,12 +300,6 @@ class TCView(A.NSView):
             # No tablet contacts (no module, or a trackpad): a plain drag is
             # still a deliberate finger/mouse stroke, so keep the canvas usable.
             source = 'finger'
-        try:
-            self._log('画布按下: 模式=%s 来源=%s subtype=%s device=%s 压力=%.2f 层=%.0f,%.0f'
-                      % (self.mode, source, event.subtype(), event.deviceID(),
-                         event.pressure(), local.x, local.y))
-        except Exception:
-            pass
         if self._space:
             self._pan = (local.x, local.y, self.lib.view[1], self.lib.view[2])
             return
@@ -453,16 +447,10 @@ class TCView(A.NSView):
                     # A gesture that began outside must not start drawing when
                     # it wanders in; wait for a neutral frame before the next.
                     self._touch_blocked = True
-                    self._log('触点在画布外, 忽略: %.0f,%.0f (画布 %.0fx%.0f)'
-                              % (contacts[0][1], contacts[0][2],
-                                 bounds.size.width, bounds.size.height))
                     return
                 if self._touch_blocked:
                     return
                 self._touch_started = True
-                self._log('触点: %d 个, 首个 %.0f,%.0f (归一 %.4f,%.4f)'
-                          % (len(contacts), contacts[0][1], contacts[0][2],
-                             frame['contacts'][0][1], frame['contacts'][0][2]))
         else:
             self._touch_started = False
             self._touch_blocked = False
@@ -529,7 +517,6 @@ class TCView(A.NSView):
         step = estimate_step(self._sample)
         sigma = max(6.0, min(26.0, 2.4 * step))
         smoothed = smooth_samples(self._sample, sigma=sigma)
-        self._log('手指笔画: %d -> %d 点' % (len(self._sample), len(smoothed)))
         stroke, self._sample, self._live, self._preview = self._stroke(smoothed, smooth=True), [], [], None
         self.lib.add_stroke(stroke)
         self._changed()
